@@ -1,0 +1,7 @@
+{
+  "name": "hermes-pomodoro",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node tests/pomodoro.test.mjs" },
+  "devDependencies": { "playwright-core": "^1.48.0" }
+}

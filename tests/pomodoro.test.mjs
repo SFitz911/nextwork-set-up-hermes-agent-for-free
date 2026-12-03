@@ -1,0 +1,24 @@
+// Headless browser test of the agent-built Pomodoro app (playwright-core + an installed Chrome).
+import { chromium } from 'playwright-core';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const html = fileURLToPath(new URL('../index.html', import.meta.url));
+const src = readFileSync(html, 'utf8');
+const ok = (c, m) => { if (!c) { console.error('FAIL:', m); process.exit(1); } console.log('PASS:', m); };
+ok(!/(src|href)=["']https?:/i.test(src), 'no external scripts, styles or CDNs');
+ok(/AudioContext/.test(src), 'uses the Web Audio API for the alert');
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const p = await b.newPage({ viewport: { width: 1000, height: 800 } });
+await p.goto('file://' + html);
+const t = () => p.textContent('#timerTime');
+ok((await t()).trim() === '25:00', 'starts at 25:00');
+await p.click('#startBtn'); await p.waitForTimeout(2300);
+const running = (await t()).trim();
+ok(running < '25:00' && running >= '24:57', `counts down after Start (${running})`);
+await p.screenshot({ path: 'docs/running.png' });
+await p.click('#pauseBtn'); const paused = (await t()).trim(); await p.waitForTimeout(1500);
+ok((await t()).trim() === paused, `Pause freezes the timer (${paused})`);
+await p.click('#resetBtn'); ok((await t()).trim() === '25:00', 'Reset returns to 25:00');
+await p.click('#breakTab'); ok((await t()).trim() === '05:00', 'Break tab is 5:00');
+await b.close();
+console.log('ALL CHECKS PASSED');

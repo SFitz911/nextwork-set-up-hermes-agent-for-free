@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Timer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .mode-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 32px;
+    }
+
+    .mode-tab {
+      flex: 1;
+      padding: 12px 24px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab.active {
+      background: #e94560;
+      color: white;
+      box-shadow: 0 4px 16px rgba(233, 69, 96, 0.4);
+    }
+
+    .mode-tab:not(.active):hover {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .timer-display {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .timer-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    .timer-circle {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto;
+    }
+
+    .timer-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .timer-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 8;
+    }
+
+    .timer-progress {
+      fill: none;
+      stroke: #e94560;
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 720;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.5s linear, stroke 0.3s ease;
+    }
+
+    .timer-progress.work {
+      stroke: #e94560;
+    }
+
+    .timer-progress.break {
+      stroke: #00d9a5;
+    }
+
+    .timer-time {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 64px;
+      font-weight: 300;
+      color: white;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 16px 32px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 100px;
+    }
+
+    .btn-primary {
+      background: #e94560;
+      color: white;
+      box-shadow: 0 4px 16px rgba(233, 69, 96, 0.4);
+    }
+
+    .btn-primary:hover {
+      background: #d63a55;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(233, 69, 96, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .session-info {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .session-count {
+      color: #00d9a5;
+      font-weight: 600;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 24px;
+      }
+
+      .timer-circle {
+        width: 200px;
+        height: 200px;
+      }
+
+      .timer-time {
+        font-size: 52px;
+      }
+
+      .btn {
+        padding: 14px 24px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="work" id="workTab">Work</button>
+      <button class="mode-tab" data-mode="break" id="breakTab">Break</button>
+    </div>
+
+    <div class="timer-display">
+      <div class="timer-label" id="timerLabel">Focus Time</div>
+      <div class="timer-circle">
+        <svg class="timer-svg" viewBox="0 0 240 240">
+          <circle class="timer-bg" cx="120" cy="120" r="114"></circle>
+          <circle class="timer-progress work" id="progressCircle" cx="120" cy="120" r="114"></circle>
+        </svg>
+        <div class="timer-time" id="timerTime">25:00</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="startBtn">Start</button>
+      <button class="btn btn-secondary" id="pauseBtn" disabled>Pause</button>
+      <button class="btn btn-secondary" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="session-info">
+      Completed sessions: <span class="session-count" id="sessionCount">0</span>
+    </div>
+  </div>
+
+  <script>
+    const WORK_DURATION = 25 * 60;
+    const BREAK_DURATION = 5 * 60;
+    const CIRCUMFERENCE = 2 * Math.PI * 114;
+
+    let currentMode = 'work';
+    let timeLeft = WORK_DURATION;
+    let timerId = null;
+    let isRunning = false;
+    let sessionsCompleted = 0;
+    let audioContext = null;
+
+    const elements = {
+      workTab: document.getElementById('workTab'),
+      breakTab: document.getElementById('breakTab'),
+      timerLabel: document.getElementById('timerLabel'),
+      timerTime: document.getElementById('timerTime'),
+      progressCircle: document.getElementById('progressCircle'),
+      startBtn: document.getElementById('startBtn'),
+      pauseBtn: document.getElementById('pauseBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      sessionCount: document.getElementById('sessionCount')
+    };
+
+    function initAudio() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playBeep() {
+      initAudio();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+      oscillator.frequency.setValueAtTime(660, audioContext.currentTime + 0.15);
+      oscillator.frequency.setValueAtTime(880, audioContext.currentTime + 0.3);
+
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.5);
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function updateDisplay() {
+      elements.timerTime.textContent = formatTime(timeLeft);
+      const total = currentMode === 'work' ? WORK_DURATION : BREAK_DURATION;
+      const progress = (total - timeLeft) / total;
+      const offset = CIRCUMFERENCE * (1 - progress);
+      elements.progressCircle.style.strokeDashoffset = offset;
+      elements.progressCircle.className = `timer-progress ${currentMode}`;
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      timeLeft = mode === 'work' ? WORK_DURATION : BREAK_DURATION;
+      isRunning = false;
+      clearInterval(timerId);
+      timerId = null;
+
+      elements.workTab.classList.toggle('active', mode === 'work');
+      elements.breakTab.classList.toggle('active', mode === 'break');
+      elements.timerLabel.textContent = mode === 'work' ? 'Focus Time' : 'Break Time';
+      elements.startBtn.textContent = 'Start';
+      elements.startBtn.disabled = false;
+      elements.pauseBtn.disabled = true;
+      elements.progressCircle.className = `timer-progress ${mode}`;
+
+      updateDisplay();
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true;
+      elements.startBtn.disabled = true;
+      elements.pauseBtn.disabled = false;
+      elements.startBtn.textContent = 'Running';
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          timerId = null;
+          isRunning = false;
+          playBeep();
+          timerComplete();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (!isRunning) return;
+      isRunning = false;
+      clearInterval(timerId);
+      timerId = null;
+      elements.startBtn.disabled = false;
+      elements.pauseBtn.disabled = true;
+      elements.startBtn.textContent = 'Resume';
+    }
+
+    function resetTimer() {
+      isRunning = false;
+      clearInterval(timerId);
+      timerId = null;
+      timeLeft = currentMode === 'work' ? WORK_DURATION : BREAK_DURATION;
+      elements.startBtn.disabled = false;
+      elements.pauseBtn.disabled = true;
+      elements.startBtn.textContent = 'Start';
+      updateDisplay();
+    }
+
+    function timerComplete() {
+      if (currentMode === 'work') {
+        sessionsCompleted++;
+        elements.sessionCount.textContent = sessionsCompleted;
+        switchMode('break');
+      } else {
+        switchMode('work');
+      }
+      elements.startBtn.disabled = false;
+      elements.pauseBtn.disabled = true;
+      elements.startBtn.textContent = 'Start';
+    }
+
+    elements.workTab.addEventListener('click', () => switchMode('work'));
+    elements.breakTab.addEventListener('click', () => switchMode('break'));
+    elements.startBtn.addEventListener('click', startTimer);
+    elements.pauseBtn.addEventListener('click', pauseTimer);
+    elements.resetBtn.addEventListener('click', resetTimer);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && isRunning) {
+        const now = Date.now();
+        document.dataset.timerStart = now;
+        document.dataset.timeLeft = timeLeft;
+      } else if (!document.hidden && isRunning && document.dataset.timerStart) {
+        const elapsed = Math.floor((Date.now() - parseInt(document.dataset.timerStart)) / 1000);
+        timeLeft = Math.max(0, parseInt(document.dataset.timeLeft) - elapsed);
+        updateDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          timerId = null;
+          isRunning = false;
+          playBeep();
+          timerComplete();
+        }
+      }
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>

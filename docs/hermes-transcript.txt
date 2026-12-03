@@ -1,0 +1,94 @@
+│ index.html
+│ @@ -0,0 +1,407 @@
+│ +<!DOCTYPE html>
+│ +<html lang="en">
+│ +<head>
+│ +  <meta charset="UTF-8">
+│ +  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+│ +  <title>Pomodoro Timer</title>
+│ +  <style>
+│ +    * {
+│ +      margin: 0;
+│ +      padding: 0;
+│ +      box-sizing: border-box;
+│ +    }
+│ +
+│ +    body {
+│ +      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+│ +      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+│ +      min-height: 100vh;
+│ +      display: flex;
+│ +      align-items: center;
+│ +      justify-content: center;
+│ +      padding: 20px;
+│ +    }
+│ +
+│ +    .container {
+│ +      background: rgba(255, 255, 255, 0.05);
+│ +      backdrop-filter: blur(20px);
+│ +      border: 1px solid rgba(255, 255, 255, 0.1);
+│ +      border-radius: 24px;
+│ +      padding: 40px;
+│ +      width: 100%;
+│ +      max-width: 400px;
+│ +      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+│ +    }
+│ +
+│ +    .mode-tabs {
+│ +      display: flex;
+│ +      background: rgba(255, 255, 255, 0.08);
+│ +      border-radius: 12px;
+│ +      padding: 4px;
+│ +      margin-bottom: 32px;
+│ +    }
+│ +
+│ +    .mode-tab {
+│ +      flex: 1;
+│ +      padding: 12px 24px;
+│ +      border: none;
+│ +      background: transparent;
+│ +      color: rgba(255, 255, 255, 0.6);
+│ +      font-size: 14px;
+│ +      font-weight: 600;
+│ +      border-radius: 8px;
+│ +      cursor: pointer;
+│ +      transition: all 0.2s ease;
+│ +    }
+│ +
+│ +    .mode-tab.active {
+│ +      background: #e94560;
+│ +      color: white;
+│ +      box-shadow: 0 4px 16px rgba(233, 69, 96, 0.4);
+│ +    }
+│ +
+│ +    .mode-tab:not(.active):hover {
+│ +      color: rgba(255, 255, 255, 0.9);
+│ +    }
+│ +
+│ +    .timer-display {
+│ +      text-align: center;
+│ +      margin-bottom: 32px;
+│ +    }
+│ +
+│ +    .timer-label {
+│ +      font-size: 14px;
+│ +      font-weight: 500;
+│ +      color: rgba(255, 255, 255, 0.5);
+│ +      text-transform: uppercase;
+│ +      letter-spacing: 2px;
+│ +      margin-bottom: 16px;
+│ +    }
+│ … omitted 329 diff line(s) across 1 additional file(s)/section(s)
+Created `/workspace/nextwork-portfolio/scratch/hermes-pomodoro/index.html` (11 KB). The file contains:
+
+- **Single HTML file** with all CSS and JS inline — no external dependencies
+- **Clean modern UI**: dark gradient backdrop, frosted glass container, SVG circular progress ring
+- **Work/Break tabs** (25 min / 5 min) with visual mode switching
+- **Start / Pause / Resume / Reset** buttons with proper state handling
+- **Web Audio API beep** (two-tone 880/660 Hz sine wave) on timer completion
+- **Session counter** tracking completed work cycles
+- **Tab visibility handling** — timer stays accurate if you switch tabs
+- **Responsive** down to mobile widths
+
+session_id: local-c16c3da15dae08ff53a9eb8e1e2ff6cfc71a0511c0db85b74f7879ee765d3d4d
+rc=0

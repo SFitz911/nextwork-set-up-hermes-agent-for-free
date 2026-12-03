@@ -1,0 +1,12 @@
+$ npm install --silent --no-audit --no-fund >/dev/null 2>&1 && node tests/pomodoro.test.mjs
+
+PASS: no external scripts, styles or CDNs
+PASS: uses the Web Audio API for the alert
+PASS: starts at 25:00
+PASS: counts down after Start (24:58)
+PASS: Pause freezes the timer (24:58)
+PASS: Reset returns to 25:00
+PASS: Break tab is 5:00
+ALL CHECKS PASSED
+
+[exit code 0]
